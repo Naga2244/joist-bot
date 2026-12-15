@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta content="width=device-width,initial-scale=1" name="viewport"><meta content="Joist-Bot: EECS C106A final project, UC Berkeley Fall 2026" name="description"><title>Design | Joist-Bot</title><link href="styles.css" rel="stylesheet"></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="index.html"><span class="logo">JB</span> JOIST-BOT</a><nav aria-label="Report sections"><a href="index.html">Overview</a><a href="introduction.html">Introduction</a><a aria-current="page" href="design.html">Design</a><a href="implementation.html">Implementation</a><a href="results.html">Results</a><a href="conclusion.html">Conclusion</a><a href="team.html">Team</a><a href="materials.html">Additional materials</a></nav></header><main id="main" tabindex="-1"><section class="pagehead"><div class="eyebrow">UC BERKELEY · EECS C106A · FALL 2026 · TEAM 11</div><h1>Design</h1><p>Original requirements, selected approach and engineering trade-offs.</p></section><article class="prose"><nav aria-label="On this page" class="contents"><strong>On this page</strong><a href="#design-criteria">Design criteria</a><a href="#system-design">System design</a><a href="#key-decisions-and-trade-offs">Key decisions and trade-offs</a><a href="#robustness-and-efficiency">Robustness and efficiency</a></nav><h2 id="design-criteria">Design criteria</h2><div class="table-wrap"><table><thead><tr><th scope="col">Tier</th><th scope="col">Acceptance criterion</th><th scope="col">Evidence</th></tr></thead><tbody><tr><td>Baseline</td><td>Autonomous single-clump cleanup; return ≤10 cm</td><td>Physical testing and recorded mission</td></tr><tr><td>Realistic</td><td>Nozzle error ≤5 cm; clearance ≥85%; zero unrecoverable slips</td><td>Team-confirmed physical testing</td></tr><tr><td>Reach</td><td>Multi-clump optimization; continuous visual servoing</td><td>Planner implemented; continuous servoing remains future work</td></tr></tbody></table></div>
+<p>The proposal set out to detect a clump in three dimensions, approach it within a safe heading envelope, sweep it and return to within 10 cm of the initial position. Realistic targets were hose positioning within 5 cm, at least 85% insulation clearance and no unrecoverable parallel-to-joist slip. The reach goals were continuous visual servoing and a multi-clump tour planner for three or more targets.</p>
+<h2 id="system-design">System design</h2>
+<p>The solution partitions the task between a mobile base and a local hose manipulator. RGB-D perception estimates clump bounding boxes; T265 visual-inertial odometry tracks the chassis. A mission finite state machine chooses standoff poses and coordinates the tour, navigation, hose sweep and verification. ROS 2 runs onboard the Raspberry Pi; the PC monitors RViz and provides emergency stop capability.</p>
+<figure><a href="assets/00_system_overview_loop.png"><img alt="Sensing, planning and actuation loop." decoding="async" loading="eager" src="assets/00_system_overview_loop.png" width="1500" height="917"></a><figcaption>Sensing, planning and actuation loop.</figcaption></figure><h2 id="key-decisions-and-trade-offs">Key decisions and trade-offs</h2>
+<div aria-label="Scrollable data table" class="table-wrap" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Decision</th>
+<th scope="col">Reason and engineering implication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RGB-D color and geometry</td>
+<td>A lightweight classical pipeline separates material from the floor and wood; lighting and material variation require tuning.</td>
+</tr>
+<tr>
+<td>Calibrated camera extrinsics</td>
+<td>A camera offset can masquerade as base translation during turning. Lever-arm compensation and frame consistency improve localization.</td>
+</tr>
+<tr>
+<td>±45° heading constraint</td>
+<td>Tests found the largest discrepancy change between 45° and 60°. Forward/reverse tacks avoid unsafe parallel orientations but may lengthen the path.</td>
+</tr>
+<tr>
+<td>Directed-cost TSP</td>
+<td>Optimizes visit order using feasible paths and maneuver penalties instead of straight-line distance. Exact computation is restricted to small target sets.</td>
+</tr>
+<tr>
+<td>Feedforward PI and Stanley</td>
+<td>Corrects actual heading and lateral error despite friction and slip, rather than assuming perfect commanded motion.</td>
+</tr>
+<tr>
+<td>Empirical KD-tree hose IK</td>
+<td>Avoids brittle continuum mechanics and interpolation through unsampled configurations; reach is limited by the measured workspace.</td>
+</tr>
+<tr>
+<td>Mission-level verification</td>
+<td>Rescans and retries can recover missed material; point-count reduction remains sensitive to viewpoint and occlusion.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="robustness-and-efficiency">Robustness and efficiency</h2>
+<p>The architecture uses modular nodes and command/status feedback. Stale odometry checks, capped actuator commands, retry limits and a dual-transport emergency stop reduce integration risk. The final implementation uses one front D455 stream; the rear mount remains available for future perception work. Reverse travel uses T265 odometry and the planned path.</p>
+</article></main><footer><div><strong>JOIST-BOT</strong><br>Abhi Nagabhirava · Brandon Wong<br>Video and Image Processing Lab · UC Berkeley</div><a href="index.html">Back to overview ↑</a></footer></body></html>
