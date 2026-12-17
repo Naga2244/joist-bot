@@ -9,7 +9,7 @@ document.querySelectorAll('[data-explorer]').forEach(explorer => {
   let current = 0;
   explorer.classList.add('is-enhanced');
   explorer.querySelector('.step-tabs').setAttribute('role','tablist');
-  explorer.querySelector('.step-tabs').setAttribute('aria-label','Mission stages');
+  explorer.querySelector('.step-tabs').setAttribute('aria-label', ({mission:'Mission stages',perception:'Perception stages',control:'Control stages'})[explorer.dataset.explorer] || 'Walkthrough stages');
   tabs.forEach((tab,i) => {
     tab.setAttribute('role','tab'); tab.setAttribute('aria-controls',panels[i].id);
     panels[i].setAttribute('role','tabpanel'); panels[i].setAttribute('aria-labelledby',tab.id);
