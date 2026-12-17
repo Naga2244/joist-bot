@@ -8,4 +8,4 @@ Preview locally: `python -m http.server 8000` in this directory, then open http:
 
 GitHub Pages: after approval, commit only the contents of this directory to a separate repository. Select Settings → Pages → Deploy from a branch → main → /(root). No build dependencies are required. Links are relative to the project root, so the site works under a repository subpath.
 
-The linked videos and final presentation require UC Berkeley sign-in. Raw lab data, terminal captures, code, credentials and private configuration are not included.
+The final presentation may still require UC Berkeley sign-in. Raw lab data, terminal captures, code, credentials and private configuration are not included.
